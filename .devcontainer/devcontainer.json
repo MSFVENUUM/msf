@@ -1,0 +1,22 @@
+{
+  "name": "Kali Linux Rolling - Full Windows Lab",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "workspace",
+  "runServices": ["docker"],
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "remoteUser": "root",
+  "shutdownAction": "stopCompose",
+  "init": true,
+  "forwardPorts": [6080, 3389],
+  "portsAttributes": {
+    "6080": {
+      "label": "Windows noVNC Console",
+      "onAutoForward": "openBrowser"
+    },
+    "3389": {
+      "label": "Windows RDP",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
+}

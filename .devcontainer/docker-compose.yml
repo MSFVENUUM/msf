@@ -1,0 +1,46 @@
+services:
+  workspace:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    volumes:
+      - ..:/workspaces:cached
+      - win2025-data:/vmdata
+
+    command: sleep infinity
+    init: true
+
+    depends_on:
+      docker:
+        condition: service_healthy
+
+    environment:
+      DOCKER_HOST: tcp://docker:2375
+      DOCKER_TLS_CERTDIR: ""
+
+  docker:
+    image: docker:dind
+    privileged: true
+    restart: unless-stopped
+
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+
+    command:
+      - --host=tcp://0.0.0.0:2375
+      - --host=unix:///var/run/docker.sock
+
+    volumes:
+      - docker-data:/var/lib/docker
+
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  docker-data:
+  win2025-data:
